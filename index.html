@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101018">
+<title>GP ESPORTS | Player Stats</title>
+<style>
+:root{--bg:#0b0b12;--panel:#151520;--panel2:#1d1d2b;--gold:#f6bd45;--text:#f5f5fa;--muted:#a4a4b5;--line:#303044;--green:#64d69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#302014 0,transparent 30%),var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:20px 14px 48px}.hero{padding:22px;border:1px solid #55401d;border-radius:20px;background:linear-gradient(120deg,#21180f,#171722 65%);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:800}.hero h1{font-size:clamp(28px,6vw,44px);margin:8px 0}.hero p{color:var(--muted);margin:0}.tag{border:1px solid #6b5124;color:var(--gold);padding:8px 12px;border-radius:99px;font-size:12px;font-weight:bold}
+h2{font-size:19px;margin:26px 0 12px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.stat,.card,.formbox{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:7px;color:var(--gold)}
+.players{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.card h3{margin:0;font-size:17px}.role{font-size:11px;color:var(--gold);border:1px solid #5d4824;padding:5px 8px;border-radius:30px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.metric{background:var(--panel2);padding:9px;border-radius:10px}.metric small{display:block;color:var(--muted);font-size:10px}.metric b{font-size:17px;display:block;margin-top:4px}.muted{color:var(--muted);font-size:12px}.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;background:#0e0e17;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font-size:15px;min-width:0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer;background:var(--gold);color:#17120a}button.secondary{background:#29293a;color:var(--text);border:1px solid var(--line)}button.danger{background:#3a2025;color:#ffb3bb;border:1px solid #63333b}.note{background:#201b12;border:1px solid #55401d;color:#e8d8b8;padding:12px;border-radius:12px;font-size:12px;line-height:1.5;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:25px}
+@media(max-width:650px){.summary{grid-template-columns:repeat(2,1fr)}.players{grid-template-columns:1fr}.formgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:370px){.formgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div><div class="brand">TEAM PERFORMANCE TRACKER</div><h1>GP ESPORTS</h1><p>Free Fire MAX · Battle Royale · Squad Stats</p></div>
+ <div class="tag">TRAIN • TRACK • IMPROVE</div>
+</header>
+<section class="summary">
+ <div class="stat"><span>Squad players</span><strong id="totalPlayers">5</strong></div>
+ <div class="stat"><span>Total matches</span><strong id="totalMatches">0</strong></div>
+ <div class="stat"><span>Total kills</span><strong id="totalKills">0</strong></div>
+ <div class="stat"><span>Total Booyahs</span><strong id="totalWins">0</strong></div>
+</section>
+<h2>Player leaderboard</h2>
+<div class="players" id="players"></div>
+<h2>Update player stats</h2>
+<section class="formbox">
+ <div class="formgrid">
+  <div class="field"><label for="player">Player</label><select id="player"></select></div>
+  <div class="field"><label for="name">Player name</label><input id="name" maxlength="22" placeholder="In-game name"></div>
+  <div class="field"><label for="level">Account level</label><input id="level" type="number" min="1" max="500" placeholder="e.g. 50"></div>
+  <div class="field"><label for="matches">Total matches</label><input id="matches" type="number" min="0" max="99999" placeholder="e.g. 12"></div>
+  <div class="field"><label for="kills">Total kills</label><input id="kills" type="number" min="0" max="999999" placeholder="e.g. 35"></div>
+  <div class="field"><label for="deaths">Deaths</label><input id="deaths" type="number" min="0" max="999999" placeholder="e.g. 8"></div>
+  <div class="field"><label for="booyahs">Booyahs</label><input id="booyahs" type="number" min="0" max="99999" placeholder="e.g. 2"></div>
+ </div>
+ <div class="actions"><button id="save">Save player stats</button><button class="secondary" id="clear">Clear form</button><button class="danger" id="reset">Reset all data</button></div>
+ <div class="note"><b>Stats meaning:</b> Kills/Match = total kills ÷ matches (your BR “strike rate” style measure). K/D = total kills ÷ deaths. Enter each player's actual totals. This page saves data only in this browser on this device; it does not send data to a server.</div>
+</section>
+<footer>GP ESPORTS · Keep stats honest. Review progress together.</footer>
+</div>
+<script>
+const roles=["IGL","Entry","Support","Scout","Substitute"];
+const blank=()=>roles.map((role,i)=>({slot:i,role,name:"Player "+(i+1),level:0,matches:0,kills:0,deaths:0,booyahs:0}));
+let data;
+try{data=JSON.parse(localStorage.getItem("gpEsportsStats"))||blank()}catch(e){data=blank()}
+if(!Array.isArray(data)||data.length!==5)data=blank();
+const $=id=>document.getElementById(id);
+const num=v=>Math.max(0,Number(v)||0);
+function saveLocal(){localStorage.setItem("gpEsportsStats",JSON.stringify(data))}
+function render(){
+ $("players").innerHTML=data.map((p,i)=>`<article class="card"><div class="cardhead"><h3>${escapeHtml(p.name||"Player "+(i+1))}</h3><span class="role">${p.role}</span></div><p class="muted">Account level: ${p.level||"Not entered"}</p><div class="metrics">
+ <div class="metric"><small>Matches</small><b>${p.matches}</b></div><div class="metric"><small>Total kills</small><b>${p.kills}</b></div><div class="metric"><small>Booyahs</small><b>${p.booyahs}</b></div>
+ <div class="metric"><small>Kills / Match</small><b>${p.matches?(p.kills/p.matches).toFixed(2):"0.00"}</b></div><div class="metric"><small>K/D</small><b>${p.deaths?(p.kills/p.deaths).toFixed(2):"—"}</b></div><div class="metric"><small>Deaths</small><b>${p.deaths}</b></div></div></article>`).join("");
+ $("totalMatches").textContent=data.reduce((s,p)=>s+p.matches,0);
+ $("totalKills").textContent=data.reduce((s,p)=>s+p.kills,0);
+ $("totalWins").textContent=data.reduce((s,p)=>s+p.booyahs,0);
+ $("totalPlayers").textContent="5";
+ $("player").innerHTML=data.map((p,i)=>`<option value="${i}">${escapeHtml(p.name||"Player "+(i+1))} – ${p.role}</option>`).join("");
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fill(){let p=data[Number($("player").value)||0];$("name").value=p.name;$("level").value=p.level||"";$("matches").value=p.matches;$("kills").value=p.kills;$("deaths").value=p.deaths;$("booyahs").value=p.booyahs}
+$("player").addEventListener("change",fill);
+$("save").addEventListener("click",()=>{
+ let i=Number($("player").value),p=data[i];
+ p.name=$("name").value.trim()||"Player "+(i+1);
+ for(let id of ["level","matches","kills","deaths","booyahs"])p[id]=num($(id).value);
+ saveLocal();render();$("player").value=String(i);fill();
+});
+$("clear").addEventListener("click",()=>{["name","level","matches","kills","deaths","booyahs"].forEach(id=>$(id).value="")});
+$("reset").addEventListener("click",()=>{if(confirm("Reset all five players' stats on this device?")){data=blank();saveLocal();render();fill()}});
+render();fill();
+</script>
+</body>
+</html>
