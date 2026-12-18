@@ -1,83 +1,93 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101018">
-<title>GP ESPORTS | Player Stats</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GP ESPORTS | Team Dashboard</title>
 <style>
-:root{--bg:#0b0b12;--panel:#151520;--panel2:#1d1d2b;--gold:#f6bd45;--text:#f5f5fa;--muted:#a4a4b5;--line:#303044;--green:#64d69a}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#302014 0,transparent 30%),var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
-.wrap{max-width:1050px;margin:auto;padding:20px 14px 48px}.hero{padding:22px;border:1px solid #55401d;border-radius:20px;background:linear-gradient(120deg,#21180f,#171722 65%);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.brand{font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:800}.hero h1{font-size:clamp(28px,6vw,44px);margin:8px 0}.hero p{color:var(--muted);margin:0}.tag{border:1px solid #6b5124;color:var(--gold);padding:8px 12px;border-radius:99px;font-size:12px;font-weight:bold}
-h2{font-size:19px;margin:26px 0 12px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.stat,.card,.formbox{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:7px;color:var(--gold)}
-.players{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.card h3{margin:0;font-size:17px}.role{font-size:11px;color:var(--gold);border:1px solid #5d4824;padding:5px 8px;border-radius:30px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}.metric{background:var(--panel2);padding:9px;border-radius:10px}.metric small{display:block;color:var(--muted);font-size:10px}.metric b{font-size:17px;display:block;margin-top:4px}.muted{color:var(--muted);font-size:12px}.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;background:#0e0e17;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font-size:15px;min-width:0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer;background:var(--gold);color:#17120a}button.secondary{background:#29293a;color:var(--text);border:1px solid var(--line)}button.danger{background:#3a2025;color:#ffb3bb;border:1px solid #63333b}.note{background:#201b12;border:1px solid #55401d;color:#e8d8b8;padding:12px;border-radius:12px;font-size:12px;line-height:1.5;margin-top:14px}
-footer{text-align:center;color:var(--muted);font-size:11px;margin-top:25px}
-@media(max-width:650px){.summary{grid-template-columns:repeat(2,1fr)}.players{grid-template-columns:1fr}.formgrid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:370px){.formgrid{grid-template-columns:1fr}}
-</style>
-</head>
+:root{--bg:#080b12;--panel:#111827;--panel2:#172033;--line:#283449;--gold:#f6b928;--text:#f4f6fb;--muted:#9aa7ba;--green:#37d69a;--red:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#182238 0,#080b12 42%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 16px 16px;text-align:center;border-bottom:1px solid var(--line);background:#080b12cc}
+.logo{width:66px;height:66px;border:2px solid var(--gold);border-radius:18px;display:grid;place-items:center;margin:0 auto 10px;color:var(--gold);font-weight:1000;font-size:22px;letter-spacing:-2px;box-shadow:0 0 24px #f6b92833}
+h1{margin:0;font-size:26px;letter-spacing:2px}header p{margin:5px 0;color:var(--muted)}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;position:sticky;top:0;background:#080b12ee;z-index:4;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 13px;border-radius:10px;font-weight:700}
+nav button.active{background:var(--gold);color:#17120a;border-color:var(--gold)}
+main{max-width:1050px;margin:auto;padding:16px}.tab{display:none}.tab.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.card{background:linear-gradient(145deg,var(--panel),#0d1421);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px}
+.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px;color:var(--gold)}
+h2{font-size:19px;margin:6px 0 14px}h3{font-size:16px;margin:0 0 10px}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+input,select,textarea{width:100%;background:#080e19;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;margin:5px 0 10px;font:inherit}
+label{display:block;color:var(--muted);font-size:13px}button.primary,.primary{background:var(--gold);color:#17120a;border:0;font-weight:800}
+button{cursor:pointer;border-radius:9px;padding:10px 13px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:700}
+button.danger{border-color:#793346;color:#ff9aac}button.small{padding:6px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--gold)}
+.tablewrap{overflow:auto}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#263247;color:#cbd5e1;font-size:11px}
+.player{display:flex;justify-content:space-between;gap:10px;align-items:center}.player b{display:block}.player .muted{font-size:12px}
+.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#f6b92812;color:#e9d7a4;border-radius:7px;font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:22px}.hidden{display:none!important}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:520px){h1{font-size:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px}main{padding:12px}}
+</style></head>
 <body>
-<div class="wrap">
-<header class="hero">
- <div><div class="brand">TEAM PERFORMANCE TRACKER</div><h1>GP ESPORTS</h1><p>Free Fire MAX · Battle Royale · Squad Stats</p></div>
- <div class="tag">TRAIN • TRACK • IMPROVE</div>
-</header>
-<section class="summary">
- <div class="stat"><span>Squad players</span><strong id="totalPlayers">5</strong></div>
- <div class="stat"><span>Total matches</span><strong id="totalMatches">0</strong></div>
- <div class="stat"><span>Total kills</span><strong id="totalKills">0</strong></div>
- <div class="stat"><span>Total Booyahs</span><strong id="totalWins">0</strong></div>
+<header><div class="logo" id="logoText">GP</div><h1 id="teamTitle">GP ESPORTS</h1><p id="tagline">FREE FIRE MAX • TEAM CONTROL CENTER</p></header>
+<nav id="nav">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="players">Players</button><button data-tab="matches">Match History</button><button data-tab="leaderboard">Leaderboard</button><button data-tab="events">Tournaments</button><button data-tab="schedule">Practice</button><button data-tab="join">Join Team</button><button data-tab="admin">Admin</button>
+</nav>
+<main>
+<section id="dashboard" class="tab active">
+<h2>Team Dashboard</h2><div class="grid">
+<div class="card stat"><small>Players</small><strong id="sPlayers">0/5</strong></div><div class="card stat"><small>Total Matches</small><strong id="sMatches">0</strong></div><div class="card stat"><small>Total Kills</small><strong id="sKills">0</strong></div><div class="card stat"><small>Team K/D</small><strong id="sKD">0.00</strong></div><div class="card stat"><small>Booyahs</small><strong id="sBooyah">0</strong></div><div class="card stat"><small>Headshots</small><strong id="sHS">0</strong></div></div>
+<div class="card"><h3>Team Banner</h3><p id="bannerText">PLAY SMART • PLAY TOGETHER • GP ESPORTS</p><div class="notice">Stats automatically calculate from the match and player data entered by the team. UID alone cannot automatically fetch official Free Fire stats.</div></div>
+<div class="card"><h3>Top Killer</h3><div id="topKiller" class="empty">Add players and match stats to see the top killer.</div></div>
 </section>
-<h2>Player leaderboard</h2>
-<div class="players" id="players"></div>
-<h2>Update player stats</h2>
-<section class="formbox">
- <div class="formgrid">
-  <div class="field"><label for="player">Player</label><select id="player"></select></div>
-  <div class="field"><label for="name">Player name</label><input id="name" maxlength="22" placeholder="In-game name"></div>
-  <div class="field"><label for="level">Account level</label><input id="level" type="number" min="1" max="500" placeholder="e.g. 50"></div>
-  <div class="field"><label for="matches">Total matches</label><input id="matches" type="number" min="0" max="99999" placeholder="e.g. 12"></div>
-  <div class="field"><label for="kills">Total kills</label><input id="kills" type="number" min="0" max="999999" placeholder="e.g. 35"></div>
-  <div class="field"><label for="deaths">Deaths</label><input id="deaths" type="number" min="0" max="999999" placeholder="e.g. 8"></div>
-  <div class="field"><label for="booyahs">Booyahs</label><input id="booyahs" type="number" min="0" max="99999" placeholder="e.g. 2"></div>
- </div>
- <div class="actions"><button id="save">Save player stats</button><button class="secondary" id="clear">Clear form</button><button class="danger" id="reset">Reset all data</button></div>
- <div class="note"><b>Stats meaning:</b> Kills/Match = total kills ÷ matches (your BR “strike rate” style measure). K/D = total kills ÷ deaths. Enter each player's actual totals. This page saves data only in this browser on this device; it does not send data to a server.</div>
-</section>
-<footer>GP ESPORTS · Keep stats honest. Review progress together.</footer>
-</div>
+<section id="players" class="tab"><h2>5 Player Profiles</h2><div class="notice">Add up to 5 team members. Player stats update automatically when you add match records.</div><div id="playerList"></div>
+<div class="card"><h3>Add / Edit Player</h3><input id="pId" type="hidden"><div class="row"><div><label>In-game name</label><input id="pName" placeholder="Player name"></div><div><label>Account level</label><input id="pLevel" type="number" min="1" placeholder="e.g. 55"></div></div>
+<div class="row"><div><label>UID</label><input id="pUid" placeholder="Free Fire UID"></div><div><label>Role</label><select id="pRole"><option>IGL</option><option>Rusher</option><option>Support</option><option>Sniper</option><option>Substitute</option></select></div></div>
+<button class="primary" onclick="savePlayer()">Save Player</button> <button onclick="clearPlayer()">Clear</button></div></section>
+<section id="matches" class="tab"><h2>Match History & Entry</h2><div class="card"><h3>Add Match</h3><div class="row"><div><label>Date</label><input id="mDate" type="date"></div><div><label>Map</label><select id="mMap"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option><option>NexTerra</option><option>Solara</option><option>Other</option></select></div></div>
+<div class="row"><div><label>Position (1–12)</label><input id="mPosition" type="number" min="1" max="12" placeholder="e.g. 1"></div><div><label>Team kills</label><input id="mTeamKills" type="number" min="0" placeholder="Total kills"></div></div>
+<label>Match result</label><select id="mResult"><option>Booyah</option><option>Top 3</option><option>Top 5</option><option>Other</option></select>
+<p class="muted">Enter each player's performance for this match:</p><div id="matchPlayerInputs"></div><button class="primary" onclick="addMatch()">Save Match</button></div><div class="card"><h3>Saved Matches</h3><div id="matchList" class="tablewrap"></div></div></section>
+<section id="leaderboard" class="tab"><h2>Team Leaderboard</h2><div class="grid"><div class="card"><small class="muted">Top Killer</small><strong id="lbTop">—</strong></div><div class="card"><small class="muted">Best K/D</small><strong id="lbKD">—</strong></div><div class="card"><small class="muted">MVP</small><strong id="lbMVP">—</strong></div></div><div class="card tablewrap" id="leaderTable"></div><p class="muted">MVP is an in-site score based on kills, Booyahs and match participation—not an official Garena award.</p></section>
+<section id="events" class="tab"><h2>Upcoming Tournaments</h2><div class="card"><h3>Add Tournament</h3><label>Tournament name</label><input id="eName" placeholder="Event name"><div class="row"><div><label>Date</label><input id="eDate" type="date"></div><div><label>Registration link (optional)</label><input id="eLink" placeholder="https://..."></div></div><button class="primary" onclick="addEvent()">Add Event</button></div><div class="card" id="eventList"></div></section>
+<section id="schedule" class="tab"><h2>Practice Schedule</h2><div class="card"><label>Practice day / date</label><input id="sDay" placeholder="e.g. Saturday"><label>Time</label><input id="sTime" placeholder="e.g. 6:00 PM – 7:00 PM"><label>Plan</label><input id="sPlan" placeholder="e.g. squad coordination + custom room"><button class="primary" onclick="addPractice()">Add Practice</button></div><div class="card" id="practiceList"></div></section>
+<section id="join" class="tab"><h2>Player Joining Form</h2><div class="card"><label>In-game name</label><input id="jName" placeholder="Your game name"><label>UID</label><input id="jUid" placeholder="Your UID"><label>Account level</label><input id="jLevel" type="number" placeholder="Level"><label>Preferred role</label><select id="jRole"><option>Rusher</option><option>Support</option><option>Sniper</option><option>IGL</option><option>Substitute</option></select><label>Message</label><textarea id="jMsg" placeholder="Tell us about your gameplay"></textarea><button class="primary" onclick="joinRequest()">Submit Request</button></div><div class="card"><h3>Applications (this device)</h3><div id="joinList"></div></div></section>
+<section id="admin" class="tab"><h2>Admin Panel</h2><div class="notice">Demo admin lock only. It is not secure account authentication. Data is saved in this browser on this device.</div><div class="card" id="adminLogin"><label>Admin PIN (default: 1818)</label><input id="adminPin" type="password" placeholder="Enter PIN"><button class="primary" onclick="unlockAdmin()">Unlock Admin</button></div><div class="card hidden" id="adminTools"><h3>Team Branding</h3><label>Team name</label><input id="aTitle"><label>Tagline / banner text</label><input id="aBanner"><label>Logo text (2–4 letters)</label><input id="aLogo" maxlength="4"><button class="primary" onclick="saveBrand()">Save Branding</button><hr style="border-color:var(--line)"><button class="danger" onclick="exportData()">Export Backup (JSON)</button> <button class="danger" onclick="resetData()">Reset All Data</button><p class="muted">PIN change and multi-device sync require a secure backend; this demo stores data locally.</p></div></section>
+</main><footer>GP ESPORTS • Unofficial team tracker • Not affiliated with Garena</footer>
 <script>
-const roles=["IGL","Entry","Support","Scout","Substitute"];
-const blank=()=>roles.map((role,i)=>({slot:i,role,name:"Player "+(i+1),level:0,matches:0,kills:0,deaths:0,booyahs:0}));
-let data;
-try{data=JSON.parse(localStorage.getItem("gpEsportsStats"))||blank()}catch(e){data=blank()}
-if(!Array.isArray(data)||data.length!==5)data=blank();
-const $=id=>document.getElementById(id);
-const num=v=>Math.max(0,Number(v)||0);
-function saveLocal(){localStorage.setItem("gpEsportsStats",JSON.stringify(data))}
-function render(){
- $("players").innerHTML=data.map((p,i)=>`<article class="card"><div class="cardhead"><h3>${escapeHtml(p.name||"Player "+(i+1))}</h3><span class="role">${p.role}</span></div><p class="muted">Account level: ${p.level||"Not entered"}</p><div class="metrics">
- <div class="metric"><small>Matches</small><b>${p.matches}</b></div><div class="metric"><small>Total kills</small><b>${p.kills}</b></div><div class="metric"><small>Booyahs</small><b>${p.booyahs}</b></div>
- <div class="metric"><small>Kills / Match</small><b>${p.matches?(p.kills/p.matches).toFixed(2):"0.00"}</b></div><div class="metric"><small>K/D</small><b>${p.deaths?(p.kills/p.deaths).toFixed(2):"—"}</b></div><div class="metric"><small>Deaths</small><b>${p.deaths}</b></div></div></article>`).join("");
- $("totalMatches").textContent=data.reduce((s,p)=>s+p.matches,0);
- $("totalKills").textContent=data.reduce((s,p)=>s+p.kills,0);
- $("totalWins").textContent=data.reduce((s,p)=>s+p.booyahs,0);
- $("totalPlayers").textContent="5";
- $("player").innerHTML=data.map((p,i)=>`<option value="${i}">${escapeHtml(p.name||"Player "+(i+1))} – ${p.role}</option>`).join("");
+const KEY='gp_esports_v2';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{players:[],matches:[],events:[],practice:[],joins:[],brand:{title:'GP ESPORTS',banner:'PLAY SMART • PLAY TOGETHER • GP ESPORTS',logo:'GP'}};
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function totals(p){let ms=db.matches.filter(m=>m.stats[p.id]!==undefined);let kills=0,deaths=0,hs=0,booyah=0;ms.forEach(m=>{let x=m.stats[p.id]||{};kills+=+x.kills||0;deaths+=+x.deaths||0;hs+=+x.hs||0;if(m.result==='Booyah')booyah++});return {matches:ms.length,kills,deaths,hs,booyah,kd:deaths?kills/deaths:kills,avg:ms.length?kills/ms.length:0,mvp:kills+booyah*5+ms.length}}
+function render(){document.getElementById('teamTitle').textContent=db.brand.title;document.getElementById('tagline').textContent='FREE FIRE MAX • TEAM CONTROL CENTER';document.getElementById('logoText').textContent=db.brand.logo;document.getElementById('bannerText').textContent=db.brand.banner;
+let all=db.players.map(p=>({p,t:totals(p)}));let matches=db.matches.length,kills=all.reduce((a,x)=>a+x.t.kills,0),deaths=all.reduce((a,x)=>a+x.t.deaths,0),hs=all.reduce((a,x)=>a+x.t.hs,0),booyah=db.matches.filter(m=>m.result==='Booyah').length;
+sPlayers.textContent=db.players.length+'/5';sMatches.textContent=matches;sKills.textContent=kills;sKD.textContent=(deaths?kills/deaths:kills).toFixed(2);sBooyah.textContent=booyah;sHS.textContent=hs;
+let top=[...all].sort((a,b)=>b.t.kills-a.t.kills)[0];topKiller.innerHTML=top?`<b>${esc(top.p.name)}</b> — ${top.t.kills} kills`:'No player stats yet';
+playerList.innerHTML=db.players.map(p=>{let t=totals(p);return `<div class="card player"><div><b>${esc(p.name)} <span class="pill">${esc(p.role)}</span></b><div class="muted">Lv ${esc(p.level)} • UID ${esc(p.uid)}</div><div class="muted">${t.matches} matches • ${t.kills} kills • K/D ${t.kd.toFixed(2)} • ${t.booyah} Booyah</div></div><div><button class="small" onclick="editPlayer('${p.id}')">Edit</button> <button class="small danger" onclick="deletePlayer('${p.id}')">Delete</button></div></div>`}).join('')||'<div class="empty">No players added yet.</div>';
+matchPlayerInputs.innerHTML=db.players.map(p=>`<div class="card"><b>${esc(p.name)}</b><div class="row"><div><label>Kills</label><input type="number" min="0" id="mk_${p.id}" value="0"></div><div><label>Deaths</label><input type="number" min="0" id="md_${p.id}" value="0"></div><div><label>Headshots</label><input type="number" min="0" id="mh_${p.id}" value="0"></div></div></div>`).join('')||'<p class="muted">Add players first.</p>';
+matchList.innerHTML=db.matches.length?`<table><tr><th>Date</th><th>Map</th><th>Position</th><th>Team kills</th><th>Result</th><th></th></tr>${db.matches.slice().reverse().map(m=>`<tr><td>${esc(m.date)}</td><td>${esc(m.map)}</td><td>${esc(m.position||'—')}</td><td>${esc(m.teamKills)}</td><td>${esc(m.result)}</td><td><button class="small danger" onclick="deleteMatch('${m.id}')">Delete</button></td></tr>`).join('')}</table>`:'<div class="empty">No match records yet.</div>';
+let rank=[...all].sort((a,b)=>b.t.kills-a.t.kills);leaderTable.innerHTML=rank.length?`<table><tr><th>Rank</th><th>Player</th><th>Matches</th><th>Kills</th><th>K/D</th><th>Avg kills</th><th>HS</th><th>Booyah</th></tr>${rank.map((x,i)=>`<tr><td>#${i+1}</td><td>${esc(x.p.name)}</td><td>${x.t.matches}</td><td>${x.t.kills}</td><td>${x.t.kd.toFixed(2)}</td><td>${x.t.avg.toFixed(1)}</td><td>${x.t.hs}</td><td>${x.t.booyah}</td></tr>`).join('')}</table>`:'<div class="empty">Add players and matches to build leaderboard.</div>';
+lbTop.textContent=rank[0]?.p.name||'—';let best=[...all].sort((a,b)=>b.t.kd-a.t.kd)[0];lbKD.textContent=best?best.p.name+' ('+best.t.kd.toFixed(2)+')':'—';let mvp=[...all].sort((a,b)=>b.t.mvp-a.t.mvp)[0];lbMVP.textContent=mvp?mvp.p.name:'—';
+eventList.innerHTML=db.events.map(e=>`<p><b>${esc(e.name)}</b> • ${esc(e.date)} ${e.link?`• <a style="color:var(--gold)" href="${esc(e.link)}" target="_blank" rel="noopener">Event link</a>`:''} <button class="small danger" onclick="removeItem('events','${e.id}')">Delete</button></p>`).join('')||'<div class="empty">No tournaments added.</div>';
+practiceList.innerHTML=db.practice.map(e=>`<p><b>${esc(e.day)}</b> • ${esc(e.time)}<br><span class="muted">${esc(e.plan)}</span> <button class="small danger" onclick="removeItem('practice','${e.id}')">Delete</button></p>`).join('')||'<div class="empty">No practice schedule.</div>';
+joinList.innerHTML=db.joins.map(j=>`<p><b>${esc(j.name)}</b> • ${esc(j.role)} • UID ${esc(j.uid)} • Lv ${esc(j.level)}<br>${esc(j.msg)} <button class="small danger" onclick="removeItem('joins','${j.id}')">Delete</button></p>`).join('')||'<div class="empty">No applications.</div>';
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function fill(){let p=data[Number($("player").value)||0];$("name").value=p.name;$("level").value=p.level||"";$("matches").value=p.matches;$("kills").value=p.kills;$("deaths").value=p.deaths;$("booyahs").value=p.booyahs}
-$("player").addEventListener("change",fill);
-$("save").addEventListener("click",()=>{
- let i=Number($("player").value),p=data[i];
- p.name=$("name").value.trim()||"Player "+(i+1);
- for(let id of ["level","matches","kills","deaths","booyahs"])p[id]=num($(id).value);
- saveLocal();render();$("player").value=String(i);fill();
-});
-$("clear").addEventListener("click",()=>{["name","level","matches","kills","deaths","booyahs"].forEach(id=>$(id).value="")});
-$("reset").addEventListener("click",()=>{if(confirm("Reset all five players' stats on this device?")){data=blank();saveLocal();render();fill()}});
-render();fill();
-</script>
-</body>
-</html>
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function savePlayer(){let name=pName.value.trim();if(!name)return alert('Enter player name');let old=db.players.find(p=>p.id===pId.value);if(!old&&db.players.length>=5)return alert('Maximum 5 players allowed');let p={id:old?.id||id(),name,level:pLevel.value,uid:pUid.value.trim(),role:pRole.value};if(old)Object.assign(old,p);else db.players.push(p);clearPlayer();save()}
+function clearPlayer(){pId.value=pName.value=pLevel.value=pUid.value='';pRole.value='IGL'}
+function editPlayer(x){let p=db.players.find(a=>a.id===x);pId.value=p.id;pName.value=p.name;pLevel.value=p.level;pUid.value=p.uid;pRole.value=p.role;document.querySelector('[data-tab="players"]').click()}
+function deletePlayer(x){if(confirm('Delete this player and their saved match stats?')){db.players=db.players.filter(p=>p.id!==x);db.matches.forEach(m=>delete m.stats[x]);save()}}
+function addMatch(){if(!db.players.length)return alert('Add players first');let stats={};db.players.forEach(p=>stats[p.id]={kills:Math.max(0,+document.getElementById('mk_'+p.id).value||0),deaths:Math.max(0,+document.getElementById('md_'+p.id).value||0),hs:Math.max(0,+document.getElementById('mh_'+p.id).value||0)});db.matches.push({id:id(),date:mDate.value||new Date().toISOString().slice(0,10),map:mMap.value,position:mPosition.value,teamKills:+mTeamKills.value||0,result:mResult.value,stats});mPosition.value=mTeamKills.value='';save()}
+function deleteMatch(x){if(confirm('Delete this match record?')){db.matches=db.matches.filter(m=>m.id!==x);save()}}
+function addEvent(){if(!eName.value.trim())return alert('Enter tournament name');db.events.push({id:id(),name:eName.value.trim(),date:eDate.value,link:eLink.value.trim()});eName.value=eDate.value=eLink.value='';save()}
+function addPractice(){if(!sDay.value.trim())return alert('Enter practice day');db.practice.push({id:id(),day:sDay.value,time:sTime.value,plan:sPlan.value});sDay.value=sTime.value=sPlan.value='';save()}
+function joinRequest(){if(!jName.value.trim()||!jUid.value.trim())return alert('Enter name and UID');db.joins.push({id:id(),name:jName.value,uid:jUid.value,level:jLevel.value,role:jRole.value,msg:jMsg.value});jName.value=jUid.value=jLevel.value=jMsg.value='';save();alert('Request saved on this device. It is not sent to the team online.')}
+function removeItem(k,x){db[k]=db[k].filter(a=>a.id!==x);save()}
+function unlockAdmin(){if(adminPin.value==='1818'){adminLogin.classList.add('hidden');adminTools.classList.remove('hidden');aTitle.value=db.brand.title;aBanner.value=db.brand.banner;aLogo.value=db.brand.logo}else alert('Incorrect PIN')}
+function saveBrand(){db.brand={title:aTitle.value||'GP ESPORTS',banner:aBanner.value||'',logo:aLogo.value||'GP'};save();alert('Branding saved')}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gp-esports-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function resetData(){if(confirm('This will erase all GP ESPORTS data saved in this browser. Continue?')){localStorage.removeItem(KEY);location.reload()}}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+render();
+</script></body></html>
