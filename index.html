@@ -7,7 +7,7 @@
 :root{--bg:#080b12;--panel:#111827;--panel2:#172033;--line:#283449;--gold:#f6b928;--text:#f4f6fb;--muted:#9aa7ba;--green:#37d69a;--red:#ff647c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#182238 0,#080b12 42%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
 header{padding:22px 16px 16px;text-align:center;border-bottom:1px solid var(--line);background:#080b12cc}
-.logo{width:66px;height:66px;border:2px solid var(--gold);border-radius:18px;display:grid;place-items:center;margin:0 auto 10px;color:var(--gold);font-weight:1000;font-size:22px;letter-spacing:-2px;box-shadow:0 0 24px #f6b92833;overflow:hidden}.logo img{width:100%;height:100%;object-fit:contain}.logo.has-image{border:0;box-shadow:none;background:transparent}
+.logo{width:66px;height:66px;border:2px solid var(--gold);border-radius:18px;display:grid;place-items:center;margin:0 auto 10px;color:var(--gold);font-weight:1000;font-size:22px;letter-spacing:-2px;box-shadow:0 0 24px #f6b92833}
 h1{margin:0;font-size:26px;letter-spacing:2px}header p{margin:5px 0;color:var(--muted)}
 nav{display:flex;gap:8px;overflow:auto;padding:12px;position:sticky;top:0;background:#080b12ee;z-index:4;border-bottom:1px solid var(--line)}
 nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 13px;border-radius:10px;font-weight:700}
@@ -32,10 +32,23 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 #loginGate h2{text-align:center;color:var(--gold)}#loginGate .muted{text-align:center}
 #appShell.hidden{display:none!important}
 #authStatus{font-size:13px;color:var(--muted);margin:10px 0}
+
+.map-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.map-choice{padding:10px;border:1px solid var(--line);background:#0b1220;border-radius:10px;text-align:left}
+.map-choice.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;color:var(--gold)}
+.strategy-toolbar{margin-bottom:12px}.tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:7px 0 13px}
+.tool-grid button{padding:9px 5px;font-size:12px}.tool-grid button.active{background:var(--gold);color:#17120a;border-color:var(--gold)}
+.player-tools{grid-template-columns:repeat(6,minmax(0,1fr))}.player-tools button{border-color:#46536a}
+.canvas-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#0b1620;touch-action:pan-y}
+#strategyCanvas{display:block;width:100%;height:auto;min-width:320px;touch-action:none;cursor:crosshair}
+.strategy-actions{margin-top:12px}.saved-strategy-list{display:grid;gap:8px}.saved-plan{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;background:#0b1220;border:1px solid var(--line);border-radius:9px}
+.saved-plan span{font-size:13px;min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px){.map-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-tools{grid-template-columns:repeat(3,minmax(0,1fr))}.saved-plan{align-items:flex-start;flex-direction:column}}
+
 </style></head>
 <body>
 <section id="loginGate">
-  <div class="logo" id="loginLogoText">GP</div>
+  <div class="logo">GP</div>
   <h2>GP ESPORTS LOGIN</h2>
   <p class="muted">Sign in with your team account</p>
   <label>Email</label><input id="authEmail" type="email" autocomplete="username" placeholder="Enter your email">
@@ -46,7 +59,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 <div id="appShell" class="hidden">
 <header><div class="logo" id="logoText">GP</div><h1 id="teamTitle">GP ESPORTS</h1><p id="tagline">FREE FIRE MAX • TEAM CONTROL CENTER</p><p><span id="signedInAs"></span> <button class="small" onclick="signOut()">Logout</button></p></header>
 <nav id="nav">
-<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="players">Players</button><button data-tab="matches">Match History</button><button data-tab="leaderboard">Leaderboard</button><button data-tab="events">Tournaments</button><button data-tab="schedule">Practice</button><button data-tab="join">Join Team</button><button data-tab="admin">Admin</button>
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="strategy">Strategy Board</button><button data-tab="players">Players</button><button data-tab="matches">Match History</button><button data-tab="leaderboard">Leaderboard</button><button data-tab="events">Tournaments</button><button data-tab="schedule">Practice</button><button data-tab="join">Join Team</button><button data-tab="admin">Admin</button>
 </nav>
 <main>
 <section id="dashboard" class="tab active">
@@ -55,6 +68,49 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 <div class="card"><h3>Team Banner</h3><p id="bannerText">PLAY SMART • PLAY TOGETHER • GP ESPORTS</p><div class="notice">Stats automatically calculate from the match and player data entered by the team. UID alone cannot automatically fetch official Free Fire stats.</div></div>
 <div class="card"><h3>Top Killer</h3><div id="topKiller" class="empty">Add players and match stats to see the top killer.</div></div>
 </section>
+
+<section id="strategy" class="tab">
+<h2>BR Strategy Board</h2>
+<div class="notice">Custom training schematics for team planning. These are original illustrative layouts, not exact in-game maps. Official map information: <a href="https://ff.garena.com/en/maps/" target="_blank" rel="noopener" style="color:var(--gold)">Garena map gallery</a>.</div>
+<div class="card">
+  <div class="row"><div><label>Choose map</label><select id="strategyMap" onchange="changeStrategyMap()"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option><option>NexTerra</option><option>Solara</option></select></div><div><label>Plan / scrim name</label><input id="strategyName" placeholder="e.g. Scrim 01 • Zone plan"></div></div>
+  <div class="map-picker" id="strategyMapPicker"></div>
+</div>
+<div class="card">
+  <div class="strategy-toolbar">
+    <label>Drawing tool</label>
+    <div class="tool-grid">
+      <button type="button" class="tool active" data-tool="select" onclick="setStrategyTool('select',this)">↖ Select</button>
+      <button type="button" class="tool" data-tool="number" onclick="setStrategyTool('number',this)">① Number</button>
+      <button type="button" class="tool" data-tool="pen" onclick="setStrategyTool('pen',this)">✎ Pen</button>
+      <button type="button" class="tool" data-tool="arrow" onclick="setStrategyTool('arrow',this)">➜ Arrow</button>
+      <button type="button" class="tool" data-tool="plane" onclick="setStrategyTool('plane',this)">✈ Plane path</button>
+      <button type="button" class="tool" data-tool="hold" onclick="setStrategyTool('hold',this)">◯ Hold zone</button>
+      <button type="button" class="tool" data-tool="rotation" onclick="setStrategyTool('rotation',this)">⤴ Rotation</button>
+      <button type="button" class="tool" data-tool="erase" onclick="setStrategyTool('erase',this)">⌫ Eraser</button>
+    </div>
+  </div>
+  <label>Place player marker</label>
+  <div class="tool-grid player-tools">
+    <button type="button" onclick="setPlayerMarker('IGL','#27d6a2')">IGL</button>
+    <button type="button" onclick="setPlayerMarker('R1','#ff647c')">R1</button>
+    <button type="button" onclick="setPlayerMarker('R2','#ffb52d')">R2</button>
+    <button type="button" onclick="setPlayerMarker('SUP','#54b6ff')">SUP</button>
+    <button type="button" onclick="setPlayerMarker('SNP','#b38cff')">SNP</button>
+    <button type="button" onclick="setPlayerMarker('SUB','#f6d36a')">SUB</button>
+  </div>
+  <div class="canvas-wrap"><canvas id="strategyCanvas" width="1200" height="780" aria-label="Interactive custom map planning canvas"></canvas></div>
+  <p class="muted" id="strategyHint">Select a tool, then tap or drag on the map. Player markers can be placed with the role buttons.</p>
+  <div class="row strategy-actions"><button type="button" class="primary" onclick="undoStrategy()">Undo</button><button type="button" onclick="clearStrategy()">Clear drawings</button><button type="button" onclick="exportStrategyPNG()">Export PNG</button></div>
+</div>
+<div class="card">
+  <h3>Save & share plan</h3>
+  <div class="row"><button type="button" class="primary" onclick="saveStrategyPlan()">Save plan on this device</button><button type="button" onclick="exportStrategyJSON()">Export plan JSON</button></div>
+  <label>Saved plans</label><div id="savedStrategyList" class="saved-strategy-list"></div>
+  <p class="muted">This first version saves plans on this device. Team-wide syncing needs a separate Supabase table and access policies.</p>
+</div>
+</section>
+
 <section id="players" class="tab"><h2>5 Player Profiles</h2><div class="notice">Add up to 5 team members. Player stats update automatically when you add match records.</div><div id="playerList"></div>
 <div class="card"><h3>Add / Edit Player</h3><input id="pId" type="hidden"><div class="row"><div><label>In-game name</label><input id="pName" placeholder="Player name"></div><div><label>Account level</label><input id="pLevel" type="number" min="1" placeholder="e.g. 55"></div></div>
 <div class="row"><div><label>UID</label><input id="pUid" placeholder="Free Fire UID"></div><div><label>Role</label><select id="pRole"><option>IGL</option><option>Rusher</option><option>Support</option><option>Sniper</option><option>Substitute</option></select></div></div>
@@ -67,7 +123,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 <section id="events" class="tab"><h2>Upcoming Tournaments</h2><div class="card"><h3>Add Tournament</h3><label>Tournament name</label><input id="eName" placeholder="Event name"><div class="row"><div><label>Date</label><input id="eDate" type="date"></div><div><label>Registration link (optional)</label><input id="eLink" placeholder="https://..."></div></div><button class="primary" onclick="addEvent()">Add Event</button></div><div class="card" id="eventList"></div></section>
 <section id="schedule" class="tab"><h2>Practice Schedule</h2><div class="card"><label>Practice day / date</label><input id="sDay" placeholder="e.g. Saturday"><label>Time</label><input id="sTime" placeholder="e.g. 6:00 PM – 7:00 PM"><label>Plan</label><input id="sPlan" placeholder="e.g. squad coordination + custom room"><button class="primary" onclick="addPractice()">Add Practice</button></div><div class="card" id="practiceList"></div></section>
 <section id="join" class="tab"><h2>Player Joining Form</h2><div class="card"><label>In-game name</label><input id="jName" placeholder="Your game name"><label>UID</label><input id="jUid" placeholder="Your UID"><label>Account level</label><input id="jLevel" type="number" placeholder="Level"><label>Preferred role</label><select id="jRole"><option>Rusher</option><option>Support</option><option>Sniper</option><option>IGL</option><option>Substitute</option></select><label>Message</label><textarea id="jMsg" placeholder="Tell us about your gameplay"></textarea><button class="primary" onclick="joinRequest()">Submit Request</button></div><div class="card"><h3>Applications (this device)</h3><div id="joinList"></div></div></section>
-<section id="admin" class="tab"><h2>Admin Panel</h2><div class="notice">Demo admin lock only. It is not secure account authentication. Data is saved in this browser on this device.</div><div class="card" id="adminLogin"><label>Admin PIN (default: 1818)</label><input id="adminPin" type="password" placeholder="Enter PIN"><button class="primary" onclick="unlockAdmin()">Unlock Admin</button></div><div class="card hidden" id="adminTools"><h3>Team Branding</h3><label>Team name</label><input id="aTitle"><label>Tagline / banner text</label><input id="aBanner"><label>Logo text (2–4 letters)</label><input id="aLogo" maxlength="4"><label>Upload / Change Team Logo</label><input id="aLogoFile" type="file" accept="image/*" onchange="previewLogo(event)"><div id="logoPreview" class="muted" style="margin:4px 0 12px">No image selected</div><label>Website Background Colour</label><input id="aBgColor" type="color" value="#080b12" style="height:48px;padding:5px"><button class="primary" onclick="saveBrand()">Save Branding & Colours</button><hr style="border-color:var(--line)"><button class="danger" onclick="exportData()">Export Backup (JSON)</button> <button class="danger" onclick="resetData()">Reset All Data</button><p class="muted">PIN change and multi-device sync require a secure backend; this demo stores data locally.</p></div></section>
+<section id="admin" class="tab"><h2>Admin Panel</h2><div class="notice">Demo admin lock only. It is not secure account authentication. Data is saved in this browser on this device.</div><div class="card" id="adminLogin"><label>Admin PIN (default: 1818)</label><input id="adminPin" type="password" placeholder="Enter PIN"><button class="primary" onclick="unlockAdmin()">Unlock Admin</button></div><div class="card hidden" id="adminTools"><h3>Team Branding</h3><label>Team name</label><input id="aTitle"><label>Tagline / banner text</label><input id="aBanner"><label>Logo text (2–4 letters)</label><input id="aLogo" maxlength="4"><button class="primary" onclick="saveBrand()">Save Branding</button><hr style="border-color:var(--line)"><button class="danger" onclick="exportData()">Export Backup (JSON)</button> <button class="danger" onclick="resetData()">Reset All Data</button><p class="muted">PIN change and multi-device sync require a secure backend; this demo stores data locally.</p></div></section>
 </main><footer>GP ESPORTS • Unofficial team tracker • Not affiliated with Garena</footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -112,11 +168,11 @@ supabaseClient.auth.getSession().then(({data})=>{if(data.session)loadTeamAccess(
 supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session)loadTeamAccess(session.user)});
 
 const KEY='gp_esports_v2';
-let db=JSON.parse(localStorage.getItem(KEY)||'null')||{players:[],matches:[],events:[],practice:[],joins:[],brand:{title:'GP ESPORTS',banner:'PLAY SMART • PLAY TOGETHER • GP ESPORTS',logo:'GP',logoData:'',bgColor:'#080b12'}};db.brand=db.brand||{};db.brand.logoData=db.brand.logoData||'';db.brand.bgColor=db.brand.bgColor||'#080b12';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{players:[],matches:[],events:[],practice:[],joins:[],brand:{title:'GP ESPORTS',banner:'PLAY SMART • PLAY TOGETHER • GP ESPORTS',logo:'GP'}};
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function totals(p){let ms=db.matches.filter(m=>m.stats[p.id]!==undefined);let kills=0,deaths=0,hs=0,booyah=0;ms.forEach(m=>{let x=m.stats[p.id]||{};kills+=+x.kills||0;deaths+=+x.deaths||0;hs+=+x.hs||0;if(m.result==='Booyah')booyah++});return {matches:ms.length,kills,deaths,hs,booyah,kd:deaths?kills/deaths:kills,avg:ms.length?kills/ms.length:0,mvp:kills+booyah*5+ms.length}}
-function render(){document.getElementById('teamTitle').textContent=db.brand.title;document.getElementById('tagline').textContent='FREE FIRE MAX • TEAM CONTROL CENTER';document.getElementById('bannerText').textContent=db.brand.banner;applyBrandLogo('logoText');applyBrandLogo('loginLogoText');document.body.style.background=db.brand.bgColor||'#080b12';
+function render(){document.getElementById('teamTitle').textContent=db.brand.title;document.getElementById('tagline').textContent='FREE FIRE MAX • TEAM CONTROL CENTER';document.getElementById('logoText').textContent=db.brand.logo;document.getElementById('bannerText').textContent=db.brand.banner;
 let all=db.players.map(p=>({p,t:totals(p)}));let matches=db.matches.length,kills=all.reduce((a,x)=>a+x.t.kills,0),deaths=all.reduce((a,x)=>a+x.t.deaths,0),hs=all.reduce((a,x)=>a+x.t.hs,0),booyah=db.matches.filter(m=>m.result==='Booyah').length;
 sPlayers.textContent=db.players.length+'/5';sMatches.textContent=matches;sKills.textContent=kills;sKD.textContent=(deaths?kills/deaths:kills).toFixed(2);sBooyah.textContent=booyah;sHS.textContent=hs;
 let top=[...all].sort((a,b)=>b.t.kills-a.t.kills)[0];topKiller.innerHTML=top?`<b>${esc(top.p.name)}</b> — ${top.t.kills} kills`:'No player stats yet';
@@ -140,13 +196,71 @@ function addEvent(){if(!eName.value.trim())return alert('Enter tournament name')
 function addPractice(){if(!sDay.value.trim())return alert('Enter practice day');db.practice.push({id:id(),day:sDay.value,time:sTime.value,plan:sPlan.value});sDay.value=sTime.value=sPlan.value='';save()}
 function joinRequest(){if(!jName.value.trim()||!jUid.value.trim())return alert('Enter name and UID');db.joins.push({id:id(),name:jName.value,uid:jUid.value,level:jLevel.value,role:jRole.value,msg:jMsg.value});jName.value=jUid.value=jLevel.value=jMsg.value='';save();alert('Request saved on this device. It is not sent to the team online.')}
 function removeItem(k,x){db[k]=db[k].filter(a=>a.id!==x);save()}
-function applyBrandLogo(elementId){const el=document.getElementById(elementId);if(!el)return;if(db.brand.logoData){el.classList.add('has-image');el.innerHTML=`<img src="${db.brand.logoData}" alt="GP team logo">`}else{el.classList.remove('has-image');el.textContent=db.brand.logo||'GP'}}
-let pendingLogoData=null;
-function previewLogo(event){const file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Please choose an image file.');event.target.value='';return}if(file.size>1500000){alert('Please choose an image smaller than 1.5 MB.');event.target.value='';return}const reader=new FileReader();reader.onload=()=>{pendingLogoData=String(reader.result);document.getElementById('logoPreview').innerHTML=`<img src="${pendingLogoData}" alt="Logo preview" style="width:76px;height:76px;object-fit:contain;border:1px solid var(--line);border-radius:10px;padding:5px">`};reader.readAsDataURL(file)}
-function unlockAdmin(){if(adminPin.value==='1818'){adminLogin.classList.add('hidden');adminTools.classList.remove('hidden');aTitle.value=db.brand.title;aBanner.value=db.brand.banner;aLogo.value=db.brand.logo;aBgColor.value=db.brand.bgColor||'#080b12';document.getElementById('logoPreview').innerHTML=db.brand.logoData?`<img src="${db.brand.logoData}" alt="Current logo" style="width:76px;height:76px;object-fit:contain;border:1px solid var(--line);border-radius:10px;padding:5px">`:'No image selected'}else alert('Incorrect PIN')}
-function saveBrand(){db.brand={...db.brand,title:aTitle.value||'GP ESPORTS',banner:aBanner.value||'',logo:aLogo.value||'GP',logoData:pendingLogoData!==null?pendingLogoData:(db.brand.logoData||''),bgColor:aBgColor.value||'#080b12'};pendingLogoData=null;save();alert('Branding, logo and background colour saved')}
+function unlockAdmin(){if(adminPin.value==='1818'){adminLogin.classList.add('hidden');adminTools.classList.remove('hidden');aTitle.value=db.brand.title;aBanner.value=db.brand.banner;aLogo.value=db.brand.logo}else alert('Incorrect PIN')}
+function saveBrand(){db.brand={title:aTitle.value||'GP ESPORTS',banner:aBanner.value||'',logo:aLogo.value||'GP'};save();alert('Branding saved')}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gp-esports-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function resetData(){if(confirm('This will erase all GP ESPORTS data saved in this browser. Continue?')){localStorage.removeItem(KEY);location.reload()}}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+
+// GPV Strategy Board: custom schematic maps + local plan storage
+const STRATEGY_MAPS=['Bermuda','Purgatory','Kalahari','Alpine','NexTerra','Solara'];
+const STRATEGY_KEY='gpv_strategy_plans_v1';
+let strategyTool='select',strategyPlayer=null,strategyItems=[],strategyUndo=[],strategyCounter=1,strategyDrawing=null;
+const strategyCanvas=document.getElementById('strategyCanvas');
+const strategyCtx=strategyCanvas.getContext('2d');
+function strategyMapName(){return document.getElementById('strategyMap').value}
+function initStrategyBoard(){
+  const picker=document.getElementById('strategyMapPicker');
+  picker.innerHTML=STRATEGY_MAPS.map(m=>`<button type="button" class="map-choice ${m===strategyMapName()?'active':''}" onclick="selectStrategyMap('${m}')">${m}</button>`).join('');
+  drawStrategyBoard();renderSavedStrategyPlans();
+}
+function selectStrategyMap(m){document.getElementById('strategyMap').value=m;document.querySelectorAll('.map-choice').forEach(b=>b.classList.toggle('active',b.textContent===m));strategyItems=[];strategyUndo=[];strategyCounter=1;drawStrategyBoard()}
+function changeStrategyMap(){selectStrategyMap(strategyMapName())}
+function setStrategyTool(t,btn){strategyTool=t;strategyPlayer=null;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b===btn));document.getElementById('strategyHint').textContent=({select:'Select mode: choose another tool or place a player marker.',number:'Tap the map to place the next numbered point.',pen:'Drag on the map to draw freely.',arrow:'Drag from the start point to the end point to draw an arrow.',plane:'Drag to mark a suggested flight path.',hold:'Drag to draw a circular hold zone.',rotation:'Drag to sketch a team rotation route.',erase:'Tap a drawing or marker to remove it.'})[t]||'Choose a point on the map.'}
+function setPlayerMarker(role,color){strategyTool='player';strategyPlayer={role,color};document.querySelectorAll('.tool').forEach(b=>b.classList.remove('active'));document.getElementById('strategyHint').textContent='Tap the map to place '+role+' marker.'}
+function strategyPoint(e){const r=strategyCanvas.getBoundingClientRect();return {x:(e.clientX-r.left)*strategyCanvas.width/r.width,y:(e.clientY-r.top)*strategyCanvas.height/r.height}}
+function strategyCopyItems(){strategyUndo.push(JSON.stringify(strategyItems));if(strategyUndo.length>30)strategyUndo.shift()}
+strategyCanvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=strategyPoint(e);strategyCanvas.setPointerCapture(e.pointerId);
+ if(strategyTool==='number'){strategyCopyItems();strategyItems.push({type:'number',x:p.x,y:p.y,n:strategyCounter++});drawStrategyBoard();return}
+ if(strategyTool==='player'&&strategyPlayer){strategyCopyItems();strategyItems.push({type:'player',x:p.x,y:p.y,role:strategyPlayer.role,color:strategyPlayer.color});drawStrategyBoard();return}
+ if(strategyTool==='erase'){let i=strategyItems.findLastIndex(o=>Math.hypot((o.x||o.points?.[0]?.x||0)-p.x,(o.y||o.points?.[0]?.y||0)-p.y)<55);if(i>=0){strategyCopyItems();strategyItems.splice(i,1);drawStrategyBoard()}return}
+ if(['pen','arrow','plane','hold','rotation'].includes(strategyTool)){strategyCopyItems();strategyDrawing={type:strategyTool,points:[p]};strategyItems.push(strategyDrawing);drawStrategyBoard()}
+});
+strategyCanvas.addEventListener('pointermove',e=>{if(!strategyDrawing)return;strategyDrawing.points.push(strategyPoint(e));drawStrategyBoard()});
+function finishStrategyDraw(){strategyDrawing=null}
+strategyCanvas.addEventListener('pointerup',finishStrategyDraw);strategyCanvas.addEventListener('pointercancel',finishStrategyDraw);
+function drawSchematicBase(){const c=strategyCtx,w=strategyCanvas.width,h=strategyCanvas.height,map=strategyMapName();c.clearRect(0,0,w,h);c.fillStyle='#0b2832';c.fillRect(0,0,w,h);
+ // Decorative water grid
+ c.strokeStyle='#28505a';c.lineWidth=2;for(let x=50;x<w;x+=100){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=50;y<h;y+=100){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+ // Abstract island silhouette; intentionally not a copy of the in-game map
+ const seed=STRATEGY_MAPS.indexOf(map);c.save();c.translate(600,390);c.rotate(seed*.13);c.beginPath();for(let i=0;i<38;i++){let a=i*Math.PI*2/38,rad=250+35*Math.sin(i*2.3+seed)+18*Math.cos(i*4.1+seed*2);let x=Math.cos(a)*rad*1.65,y=Math.sin(a)*rad*1.15;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();c.fillStyle=map==='Kalahari'?'#8a7751':map==='Alpine'?'#788b8c':map==='NexTerra'?'#526c68':map==='Solara'?'#66877b':'#52775d';c.fill();c.strokeStyle='#b7c79b';c.lineWidth=8;c.stroke();c.clip();
+ // varied terrain patches
+ for(let i=0;i<24;i++){let x=((i*173+seed*83)%780)-390,y=((i*127+seed*59)%520)-260;c.fillStyle=i%3===0?'#71845a':i%3===1?'#6b8766':'#9a986a';c.globalAlpha=.35;c.beginPath();c.ellipse(x,y,45+(i%5)*10,24+(i%4)*8,i*.4,0,Math.PI*2);c.fill()}c.globalAlpha=1;
+ // winding river/central feature changes by map
+ c.strokeStyle=map==='Kalahari'?'#b5a27b':'#3b9aa3';c.lineWidth=map==='NexTerra'?28:20;c.lineCap='round';c.beginPath();c.moveTo(-420,-100);c.bezierCurveTo(-170,-210,-80,160,70,10);c.bezierCurveTo(180,-120,230,220,430,130);c.stroke();
+ // roads and named abstract POIs
+ c.strokeStyle='#d7d0aa';c.lineWidth=8;c.beginPath();c.moveTo(-390,40);c.bezierCurveTo(-220,-170,40,-180,380,-35);c.bezierCurveTo(300,170,70,240,-320,160);c.stroke();
+ c.strokeStyle='#a9a17c';c.lineWidth=3;c.beginPath();c.moveTo(-250,-220);c.lineTo(260,210);c.moveTo(-340,180);c.lineTo(310,-200);c.stroke();
+ const labels=map==='Bermuda'?['Harbor','Central','Ridge','Factory']:map==='Purgatory'?['Fields','Crossing','Moathouse','River']:map==='Kalahari'?['Dunes','Outpost','Oasis','Ruins']:map==='Alpine'?['Snowline','Stadium','Village','Pass']:map==='NexTerra'?['Core','Gardens','Labs','Bridge']:['Port','Market','Coast','Tower'];
+ labels.forEach((t,i)=>{let x=[-260,100,270,-100][i],y=[-80,-170,100,190][i];c.fillStyle='#d5dfc1';c.font='bold 22px system-ui';c.fillText(t,x,y);c.fillStyle='#e4c56c';c.beginPath();c.arc(x-15,y-8,7,0,Math.PI*2);c.fill()});c.restore();
+ c.fillStyle='#ffffffaa';c.font='bold 22px system-ui';c.fillText(map.toUpperCase()+' • GPV TRAINING SCHEMATIC',28,42);c.font='16px system-ui';c.fillText('Illustrative planning canvas • not an exact in-game map',28,70);
+}
+function drawStrategyBoard(){if(!strategyCanvas)return;drawSchematicBase();const c=strategyCtx;
+ strategyItems.forEach(o=>{if(o.type==='number'){c.fillStyle='#f6b928';c.strokeStyle='#201a0a';c.lineWidth=4;c.beginPath();c.arc(o.x,o.y,25,0,Math.PI*2);c.fill();c.stroke();c.fillStyle='#17120a';c.font='bold 25px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(o.n,o.x,o.y);c.textAlign='left';c.textBaseline='alphabetic'}
+ else if(o.type==='player'){c.fillStyle=o.color;c.strokeStyle='#08111a';c.lineWidth=5;c.beginPath();c.arc(o.x,o.y,29,0,Math.PI*2);c.fill();c.stroke();c.fillStyle='#071019';c.font='bold 18px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(o.role,o.x,o.y);c.textAlign='left';c.textBaseline='alphabetic'}
+ else if(o.points?.length){c.strokeStyle=o.type==='hold'?'#a78bfa':o.type==='plane'?'#ffffff':o.type==='rotation'?'#36d6b0':'#ffd166';c.lineWidth=o.type==='plane'?5:7;c.setLineDash(o.type==='plane'?[18,12]:o.type==='rotation'?[5,9]:[]);c.beginPath();c.moveTo(o.points[0].x,o.points[0].y);o.points.slice(1).forEach(p=>c.lineTo(p.x,p.y));if(o.type==='hold'){let a=o.points[0],b=o.points[o.points.length-1];c.beginPath();c.arc(a.x,a.y,Math.max(20,Math.hypot(b.x-a.x,b.y-a.y)),0,Math.PI*2)}c.stroke();c.setLineDash([]);if(['arrow','plane','rotation'].includes(o.type)&&o.points.length>1){let a=o.points[o.points.length-2],b=o.points[o.points.length-1],ang=Math.atan2(b.y-a.y,b.x-a.x);c.fillStyle=c.strokeStyle;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-25*Math.cos(ang-.5),b.y-25*Math.sin(ang-.5));c.lineTo(b.x-25*Math.cos(ang+.5),b.y-25*Math.sin(ang+.5));c.closePath();c.fill()}}});
+}
+function setStrategyTab(){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='strategy'));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id==='strategy'));initStrategyBoard()}
+function undoStrategy(){if(strategyUndo.length){strategyItems=JSON.parse(strategyUndo.pop());strategyCounter=1+strategyItems.filter(x=>x.type==='number').length;drawStrategyBoard()}}
+function clearStrategy(){if(confirm('Remove all drawings from this plan?')){strategyCopyItems();strategyItems=[];strategyCounter=1;drawStrategyBoard()}}
+function currentStrategyPlan(){return {id:Date.now().toString(36),name:document.getElementById('strategyName').value.trim()||'Untitled plan',map:strategyMapName(),updated:new Date().toISOString(),items:strategyItems}}
+function saveStrategyPlan(){let plan=currentStrategyPlan(),plans=JSON.parse(localStorage.getItem(STRATEGY_KEY)||'[]');plans.unshift(plan);localStorage.setItem(STRATEGY_KEY,JSON.stringify(plans));renderSavedStrategyPlans();alert('Strategy saved on this device.')}
+function renderSavedStrategyPlans(){let el=document.getElementById('savedStrategyList');if(!el)return;let plans=JSON.parse(localStorage.getItem(STRATEGY_KEY)||'[]');el.innerHTML=plans.map(p=>`<div class="saved-plan"><span><b>${esc(p.name)}</b> • ${esc(p.map)} • ${new Date(p.updated).toLocaleDateString()}</span><div><button class="small" onclick="loadStrategyPlan('${p.id}')">Open</button> <button class="small danger" onclick="deleteStrategyPlan('${p.id}')">Delete</button></div></div>`).join('')||'<div class="muted">No saved strategy plans yet.</div>'}
+function loadStrategyPlan(id){let p=JSON.parse(localStorage.getItem(STRATEGY_KEY)||'[]').find(x=>x.id===id);if(!p)return;document.getElementById('strategyMap').value=p.map;document.getElementById('strategyName').value=p.name;strategyItems=p.items||[];strategyUndo=[];strategyCounter=1+strategyItems.filter(x=>x.type==='number').length;initStrategyBoard()}
+function deleteStrategyPlan(id){let plans=JSON.parse(localStorage.getItem(STRATEGY_KEY)||'[]').filter(x=>x.id!==id);localStorage.setItem(STRATEGY_KEY,JSON.stringify(plans));renderSavedStrategyPlans()}
+function exportStrategyJSON(){let blob=new Blob([JSON.stringify(currentStrategyPlan(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gpv-'+strategyMapName().toLowerCase()+'-strategy.json';a.click();URL.revokeObjectURL(a.href)}
+function exportStrategyPNG(){drawStrategyBoard();let a=document.createElement('a');a.href=strategyCanvas.toDataURL('image/png');a.download='gpv-'+strategyMapName().toLowerCase()+'-strategy.png';a.click()}
+
 render();
+initStrategyBoard();
 </script></body></html>
