@@ -39,7 +39,10 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
 .strategy-toolbar{margin-bottom:12px}.tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:7px 0 13px}
 .tool-grid button{padding:9px 5px;font-size:12px}.tool-grid button.active{background:var(--gold);color:#17120a;border-color:var(--gold)}
 .player-tools{grid-template-columns:repeat(6,minmax(0,1fr))}.player-tools button{border-color:#46536a}.color-tools{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:7px}.color-tools button{border:2px solid #46536a;font-size:11px;padding:8px 3px}.color-tools button.active{background:#263247;color:#fff;box-shadow:0 0 0 2px #f97316}
-.canvas-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#0b1620;touch-action:pan-y}
+.canvas-zoom-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.canvas-zoom-bar button{min-width:42px;padding:8px 12px}
+#strategyZoomLevel{font-size:13px;color:var(--muted);min-width:52px;text-align:center}
+.canvas-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#0b1620;touch-action:pan-y;overscroll-behavior:contain}
 #strategyCanvas{display:block;width:100%;height:auto;min-width:320px;touch-action:none;cursor:crosshair}
 .strategy-actions{margin-top:12px}.saved-strategy-list{display:grid;gap:8px}.saved-plan{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;background:#0b1220;border:1px solid var(--line);border-radius:9px}
 .saved-plan span{font-size:13px;min-width:0;overflow-wrap:anywhere}
@@ -110,7 +113,8 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
     <button type="button" onclick="setPlayerMarker('SNP','#b38cff')">SNP</button>
     <button type="button" onclick="setPlayerMarker('SUB','#f6d36a')">SUB</button>
   </div>
-  <div class="canvas-wrap"><canvas id="strategyCanvas" width="1200" height="780" aria-label="Interactive custom map planning canvas"></canvas></div>
+  <div class="canvas-zoom-bar" aria-label="Map zoom controls"><button type="button" onclick="changeStrategyZoom(-0.25)" aria-label="Zoom out">−</button><button type="button" onclick="changeStrategyZoom(0.25)" aria-label="Zoom in">+</button><button type="button" onclick="resetStrategyZoom()">Reset zoom</button><span id="strategyZoomLevel">100%</span></div>
+  <div class="canvas-wrap" id="strategyCanvasWrap"><canvas id="strategyCanvas" width="1200" height="780" aria-label="Interactive custom map planning canvas"></canvas></div>
   <p class="muted" id="strategyHint">Select a tool, then tap or drag on the map. Player markers can be placed with the role buttons.</p>
   <div class="row strategy-actions"><button type="button" class="primary" onclick="undoStrategy()">Undo</button><button type="button" onclick="clearStrategy()">Clear drawings</button><button type="button" onclick="exportStrategyPNG()">Export PNG</button></div>
 </div>
@@ -216,11 +220,21 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 // GPV Strategy Board: custom schematic maps + local plan storage
 const STRATEGY_MAPS=['Bermuda','Purgatory','Kalahari','Alpine','NexTerra','Solara'];
 const STRATEGY_KEY='gpv_strategy_plans_v1';
-let strategyTool='select',strategyPlayer=null,strategyColor='#ff7a00',strategyItems=[],strategyUndo=[],strategyCounter=1,strategyDrawing=null;
+let strategyTool='select',strategyPlayer=null,strategyColor='#ff7a00',strategyItems=[],strategyUndo=[],strategyCounter=1,strategyDrawing=null,strategyZoom=1;
 const strategyCanvas=document.getElementById('strategyCanvas');
 const strategyCtx=strategyCanvas.getContext('2d');
+function changeStrategyZoom(delta){
+  strategyZoom=Math.max(0.75,Math.min(3,strategyZoom+delta));
+  applyStrategyZoom();
+}
+function resetStrategyZoom(){strategyZoom=1;applyStrategyZoom()}
+function applyStrategyZoom(){
+  strategyCanvas.style.width=(strategyZoom*100)+'%';
+  document.getElementById('strategyZoomLevel').textContent=Math.round(strategyZoom*100)+'%';
+}
 function strategyMapName(){return document.getElementById('strategyMap').value}
 function initStrategyBoard(){
+  applyStrategyZoom();
   const picker=document.getElementById('strategyMapPicker');
   picker.innerHTML=STRATEGY_MAPS.map(m=>`<button type="button" class="map-choice ${m===strategyMapName()?'active':''}" onclick="selectStrategyMap('${m}')">${m}</button>`).join('');
   drawStrategyBoard();renderSavedStrategyPlans();
@@ -231,6 +245,10 @@ function setStrategyColor(color,btn){strategyColor=color;document.querySelectorA
 function setStrategyTool(t,btn){strategyTool=t;strategyPlayer=null;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b===btn));document.getElementById('strategyHint').textContent=({select:'Select mode: choose another tool or place a player marker.',number:'Tap the map to place the next numbered point.',pen:'Drag on the map to draw freely.',arrow:'Drag from the start point to the end point to draw an arrow.',plane:'Drag to mark a suggested flight path.',hold:'Drag to draw a circular hold zone.',rotation:'Drag to sketch a team rotation route.',erase:'Tap a drawing or marker to remove it.'})[t]||'Choose a point on the map.'}
 function setPlayerMarker(role,color){strategyTool='player';strategyPlayer={role,color};document.querySelectorAll('.tool').forEach(b=>b.classList.remove('active'));document.getElementById('strategyHint').textContent='Tap the map to place '+role+' marker.'}
 function strategyPoint(e){const r=strategyCanvas.getBoundingClientRect();return {x:(e.clientX-r.left)*strategyCanvas.width/r.width,y:(e.clientY-r.top)*strategyCanvas.height/r.height}}
+document.getElementById('strategyCanvasWrap').addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey){e.preventDefault();changeStrategyZoom(e.deltaY<0?0.1:-0.1)}
+},{passive:false});
+
 function strategyCopyItems(){strategyUndo.push(JSON.stringify(strategyItems));if(strategyUndo.length>30)strategyUndo.shift()}
 strategyCanvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=strategyPoint(e);strategyCanvas.setPointerCapture(e.pointerId);
  if(strategyTool==='number'){strategyCopyItems();strategyItems.push({type:'number',x:p.x,y:p.y,n:strategyCounter++});drawStrategyBoard();return}
